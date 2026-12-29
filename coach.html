@@ -1768,6 +1768,7 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
       card.classList.remove('show-pbox');
       restoreAfterPrint();
     };
+    const inFrame = window.top !== window;
     return window.html2pdf().set({
       margin: [10, 10, 10, 10],
       filename: name,
@@ -1775,8 +1776,19 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
       html2canvas: { scale: 2, backgroundColor: '#ffffff', windowWidth: 718, x: 0, y: 0, scrollX: 0, scrollY: 0 },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'] },
-    }).from(card).save()
-      .then(() => setStatus('PDF descargado.'))
+    }).from(card).toPdf().get('pdf')
+      .then(pdf => {
+        if (inFrame) {
+          // Dentro de un marco (Wix) la descarga directa puede estar bloqueada: el PDF se abre en otra pestaña
+          const url = pdf.output('bloburl');
+          const w = window.open(url, '_blank');
+          setStatus(w ? 'PDF abierto en una pestaña nueva. Guárdalo desde ahí.' : 'Tu navegador bloqueó la pestaña. Pulsa "Abrir en pestaña" o usa Imprimir.');
+          setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+        } else {
+          pdf.save(name);
+          setStatus('PDF descargado.');
+        }
+      })
       .catch(err => { console.warn(err); setStatus('No se pudo generar el PDF. Inténtalo de nuevo o usa Imprimir.'); })
       .finally(restore);
   }
