@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- version: v2 -->
+<!-- version: v3 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v2)</title>
+<title>Running Zone · Coach (v3)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -193,6 +193,7 @@
 </style>
 </head>
 <body>
+<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v3</div>
   <!-- TEMPORAL: versión visible y botón para recargar. Quitar cuando esté verificado. -->
   <div id="verBar" style="font:12px Arial,sans-serif;background:#222;color:#fff;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between">
     <span>Versión coach: 2026-12-29 01:15</span>
@@ -1786,7 +1787,13 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
           setStatus(w ? 'PDF abierto en una pestaña nueva. Guárdalo desde ahí.' : 'Tu navegador bloqueó la pestaña. Pulsa "Abrir en pestaña" o usa Imprimir.');
           setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
         } else {
-          pdf.save(name);
+          // Descarga directa desde la página (sin el guardado interno de la librería, que usa un marco restringido)
+          const blob = pdf.output('blob');
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
           setStatus('PDF descargado.');
         }
       })
