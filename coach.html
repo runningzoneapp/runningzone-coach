@@ -1574,7 +1574,7 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
   function exportPlan() {
     // En móvil (sobre todo dentro de Wix) abrimos la pestaña DURANTE el clic, antes de cualquier espera
     let tab = null;
-    if (isMobile()) { try { tab = window.open('', '_blank'); } catch (e) { tab = null; } }
+    try { tab = window.open('', '_blank'); } catch (e) { tab = null; }
     const ex = buildExport();
     if (!ex) { if (tab) tab.close(); return; }
     const { text, fileName, nombre } = ex;
