@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <link rel="icon" href="data:,">
-<!-- version: v11 -->
+<!-- version: v12 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v11)</title>
+<title>Running Zone · Coach (v12)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -367,7 +367,6 @@
       <p style="margin:0 0 10px;font-size:14px;color:#0D2133">Cada plan cuesta 2 €. Paga primero en Ko-fi y usa el mismo email que pongas allí para recibir tu código.</p>
       <a href="https://ko-fi.com/runningzone" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#FF0000;color:#ffffff;font-weight:700;font-size:16px;padding:12px 24px;border-radius:12px;text-decoration:none;margin-bottom:12px">Pagar Plan con Ko-Fi (2 €)</a>
       <button type="submit" class="btn gold" id="genBtn">Generar plan</button>
-      <button type="button" class="btn ghost small" id="testToggle" style="margin-left:8px"></button>
       <p class="hint">Cada plan tiene un coste único de <b data-price></b> (aporte puntual en Ko-fi).</p>
       <div class="err" id="formErr"></div>
       <div class="status" id="genStatus"></div>
@@ -1536,13 +1535,12 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
   }
 
   // Modo prueba: el interruptor de esta navegadora manda; si no hay, vale TEST_MODE de CONFIG
+  // El modo prueba ya no se puede activar desde la página: solo lo decide CONFIG.TEST_MODE (false en publicación)
   function testMode() {
-    const v = lsGet(LS.testMode, null);
-    return typeof v === 'boolean' ? v : CONFIG.TEST_MODE;
+    return CONFIG.TEST_MODE === true;
   }
   function renderTestMode() {
     const on = testMode();
-    $('testToggle').textContent = 'Modo prueba: ' + (on ? 'activado (sin código)' : 'desactivado (pide código)');
     $('testBanner').hidden = !on;
   }
   // Confirma si hay sesión; si no, muestra el acceso
@@ -1905,7 +1903,6 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
     document.querySelectorAll('[data-price]').forEach(el => { el.textContent = CONFIG.PRICE_TEXT; });
     $('kofiLink').href = CONFIG.KOFI_URL;
     renderTestMode();
-    $('testToggle').addEventListener('click', () => { lsSet(LS.testMode, !testMode()); renderTestMode(); });
     $('confirmSessionBtn').addEventListener('click', confirmSession);
     renderSendState();
     $('modalOk').addEventListener('click', () => { $('modalBg').hidden = true; });
@@ -2027,6 +2024,6 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
   init();
 })();
 </script>
-<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v11</div>
+<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v12</div>
 </body>
 </html>
