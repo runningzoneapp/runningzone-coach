@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- version: v8 -->
+<link rel="icon" href="data:,">
+<!-- version: v9 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v8)</title>
+<title>Running Zone · Coach (v9)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -194,7 +195,7 @@
 </style>
 </head>
 <body>
-<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v8</div>
+<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v9</div>
   <!-- TEMPORAL: versión visible y botón para recargar. Quitar cuando esté verificado. -->
   <div id="verBar" style="font:12px Arial,sans-serif;background:#222;color:#fff;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between">
     <span>Versión coach: 2026-12-29 01:15</span>
@@ -1694,22 +1695,13 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
     $('sendAppBtn').disabled = true;
     setStatus('Enviando el plan a tu cuenta…');
     try {
-      try {
-        await sbReq('/rest/v1/coach_plans?on_conflict=id', {
-          method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify(planToRow(plan)),
-        });
-      } catch (e1) {
-        // Si el plan se guardó antes sin cuenta, su fila anónima no se puede actualizar: se crea una copia en la cuenta
-        console.warn('Supabase: actualización no permitida, se crea copia en la cuenta', e1);
-        plan.id = uuid();
-        await sbReq('/rest/v1/coach_plans', {
-          method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(planToRow(plan)),
-        });
-        saveLists();
-        renderHistory();
-      }
+      // Plan nuevo para la cuenta: se crea una fila nueva directamente (así no se intenta actualizar una fila anónima, que da 403)
+      plan.id = uuid();
+      await sbReq('/rest/v1/coach_plans', {
+        method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(planToRow(plan)),
+      });
+      saveLists();
+      renderHistory();
       $('sendWarn').hidden = true;
       plan.sentTo = session.user_id;
       saveLists();
