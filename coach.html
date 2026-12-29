@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- version: v4 -->
+<!-- version: v6 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v4)</title>
+<title>Running Zone · Coach (v6)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -193,7 +193,7 @@
 </style>
 </head>
 <body>
-<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v4</div>
+<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v6</div>
   <!-- TEMPORAL: versión visible y botón para recargar. Quitar cuando esté verificado. -->
   <div id="verBar" style="font:12px Arial,sans-serif;background:#222;color:#fff;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between">
     <span>Versión coach: 2026-12-29 01:15</span>
@@ -1587,8 +1587,14 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
         <h2>Plan para Running Zone App</h2>
         <p>Pulsa el enlace para guardar <b>${esc2(fileName)}</b> en Descargas. Luego impórtalo a mano desde tu app.</p>
         <p><a id="dl" href="#" style="font-weight:700;font-size:18px">Guardar ${esc2(fileName)}</a></p>
+        <p>Si el enlace no descarga nada: copia el texto de abajo, pégalo en el Bloc de notas y guárdalo como <b>${esc2(fileName)}</b> (tipo: «Todos los archivos»).</p>
+        <textarea id="txt" readonly style="width:100%;height:220px;font-family:monospace;font-size:12px">${esc2(text)}</textarea>
+        <p><button id="cp" type="button" style="font-size:16px;padding:8px 14px">Copiar texto</button></p>
         <script>
           var D = ${payload};
+          document.getElementById('cp').addEventListener('click', function () {
+            var t = document.getElementById('txt'); t.select(); document.execCommand('copy');
+          });
           document.getElementById('dl').addEventListener('click', function (ev) {
             ev.preventDefault();
             var url = URL.createObjectURL(new Blob([D.text], { type: 'application/json' }));
@@ -1699,6 +1705,7 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
       plan.sentTo = session.user_id;
       saveLists();
       setStatus('Plan enviado a tu cuenta.');
+      try { await uploadPlanPdf(plan); } catch (e) { console.warn('PDF no subido a la cuenta', e); }
       showDialog('Plan enviado a la cuenta ' + (session.email || '') + '. Ábrelo desde la app de Running Zone.');
     } catch (e) {
       console.warn('Supabase: no se pudo enviar el plan a la app', e);
@@ -1735,9 +1742,69 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
 
   // Descarga el plan completo como PDF, una semana por hoja.
   // Captura la tarjeta real del plan (en el flujo normal de la página) y restaura la vista al terminar.
+  // Genera el PDF del plan como Blob (sin descargarlo) para subirlo a la cuenta
+  async function buildPlanPdfBlob() {
+    const plan = state.plan;
+    if (!plan || !window.html2pdf) throw new Error('pdf_lib');
+    const card = $('planCard');
+    const cover = document.createElement('div');
+    cover.className = 'pdf-cover';
+    cover.style.cssText = 'padding:4px 0 0;page-break-after:always;break-after:page;';
+    cover.innerHTML = coverHtml(plan);
+    card.insertBefore(cover, card.firstChild);
+    const hiddenNodes = Array.from(card.querySelectorAll('.no-print, #planSummary'));
+    const prevDisplay = hiddenNodes.map(n => n.style.display);
+    const prevWidth = card.style.width;
+    hiddenNodes.forEach(n => { n.style.display = 'none'; });
+    card.style.width = '718px';
+    card.classList.add('show-pbox');
+    document.body.classList.add('compact');
+    $('weeksOut').querySelectorAll('.week-panel').forEach(p => { p.style.zoom = ''; p.classList.add('on'); });
+    const frozen = [];
+    freezeMedia(card, frozen);
+    fitWeeks($('weeksOut'));
+    const restore = () => {
+      unfreezeMedia(frozen);
+      cover.remove();
+      hiddenNodes.forEach((n, i) => { n.style.display = prevDisplay[i]; });
+      card.style.width = prevWidth;
+      card.classList.remove('show-pbox');
+      restoreAfterPrint();
+    };
+    try {
+      const pdf = await window.html2pdf().set({
+        margin: [10, 10, 10, 10],
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, backgroundColor: '#ffffff', windowWidth: 718, x: 0, y: 0, scrollX: 0, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] },
+      }).from(card).toPdf().get('pdf');
+      return pdf.output('blob');
+    } finally {
+      restore();
+    }
+  }
+  // Sube el PDF a la carpeta del usuario en Supabase Storage (bucket coach-pdfs, privado)
+  async function uploadPlanPdf(plan) {
+    if (!session || !session.access_token || !session.user_id) return;
+    const blob = await buildPlanPdfBlob();
+    const path = session.user_id + '/' + plan.id + '.pdf';
+    if (session) await refreshSession();
+    const res = await fetch(CONFIG.SUPABASE_URL + '/storage/v1/object/coach-pdfs/' + path, {
+      method: 'POST',
+      headers: Object.assign({ apikey: CONFIG.SUPABASE_ANON_KEY, ...authHeader(), 'x-upsert': 'true', 'Content-Type': 'application/pdf' }),
+      body: blob,
+    });
+    if (!res.ok) throw new Error('storage HTTP ' + res.status);
+  }
+
   function savePdf() {
     const plan = state.plan;
     if (!plan) return;
+    // Se usa la impresión del navegador («Guardar como PDF»): no depende de la descarga bloqueada del generador
+    setStatus('Se abre la impresión: elige «Guardar como PDF».');
+    printPlan();
+    return;
     const name = `RunningZone - ${plan.name || 'Plan ' + GOALS[plan.goal].label + ' ' + plan.weeksData.length + ' semanas'}.pdf`;
     if (!window.html2pdf) {
       setStatus('No se pudo cargar el generador de PDF. Se abrirá la impresión: elige "Guardar como PDF".');
