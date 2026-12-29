@@ -5,7 +5,7 @@
 <!-- version: v13 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v13)</title>
+<title>Running Zone · Coach (v14)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -378,10 +378,9 @@
   <section class="card pay no-print" id="payPanel" hidden>
     <h2>Desbloquea tu plan</h2>
     <p>Cada plan tiene un coste único de <b data-price></b>. Haz tu aporte puntual en Ko-fi y, cuando lo tengas, introduce el código de desbloqueo.</p>
-    <a id="kofiLink" href="https://ko-fi.com/runningzone" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#FF0000;color:#ffffff;font-weight:700;font-size:16px;padding:12px 24px;border-radius:12px;text-decoration:none;margin:4px 0 8px">Pagar Plan con Ko-Fi (2 €)</a>
-    <p style="margin:14px 0 6px">Después del pago, escribe el número de transacción de Ko-fi (está en tu recibo) y el mismo email que usaste en Ko-fi. <b>El código es de un solo uso: guárdalo y no lo pierdas</b>, porque no se vuelve a mostrar.</p>
+    <a id="kofiLink" href="https://ko-fi.com/runningzone" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#FF0000;color:#ffffff;font-weight:700;font-size:16px;padding:12px 24px;border-radius:12px;text-decoration:none;margin:4px 0 8px">Pagar Plan con Ko-Fi (1 €)</a>
+    <p style="margin:14px 0 6px">Después del pago, escribe el mismo email que usaste en Ko-fi y pulsa «Obtener mi código». <b>El código es de un solo uso.</b> Si cierras esta ventana antes de desbloquear, vuelve a pedirlo con el mismo email y te saldrá el mismo código.</p>
     <div class="row">
-      <input type="text" id="kofiRef" placeholder="Nº de transacción de Ko-fi" autocomplete="off" maxlength="80">
       <input type="email" id="kofiEmail" placeholder="Email de Ko-fi" autocomplete="off" maxlength="120">
       <button type="button" class="btn gold small" id="revealBtn">Obtener mi código</button>
     </div>
@@ -512,7 +511,7 @@
    ===================================================================== */
 const CONFIG = {
   KOFI_URL: 'https://ko-fi.com/runningzone',
-  PRICE_TEXT: '2 €',
+  PRICE_TEXT: '1 €',
   SUPABASE_URL: 'https://xgjlyqwmzmzqcjncezfm.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_Z2H2geceiWcyFomrFfSBEg_nF_veMaG',
   TEST_MODE: false,
@@ -1323,21 +1322,20 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
     tryGenerate();
   }
 
-  // Pide el código de un solo uso con el nº de transacción de Ko-fi y el email (lo muestra una vez)
+  // Pide el código de un solo uso con el email de Ko-fi. Sigue disponible hasta que se use en «Desbloquear».
   async function onReveal() {
-    const ref = $('kofiRef').value.trim();
     const email = $('kofiEmail').value.trim();
-    if (!ref || !email) { $('payErr').textContent = 'Escribe el número de transacción y el email que usaste en Ko-fi.'; return; }
+    if (!email) { $('payErr').textContent = 'Escribe el email que usaste en Ko-fi.'; return; }
     $('revealBtn').disabled = true;
     try {
       const code = await sbReq('/rest/v1/rpc/reveal_kofi_unlock', {
-        method: 'POST', body: JSON.stringify({ p_ref: ref, p_email: email }),
+        method: 'POST', body: JSON.stringify({ p_email: email }),
       });
       if (code) {
         $('unlockCode').value = code;
-        $('payErr').textContent = 'Tu código es ' + code + '. Pulsa «Desbloquear y generar plan». Solo se muestra una vez.';
+        $('payErr').textContent = 'Tu código es ' + code + '. Pulsa «Desbloquear y generar plan». Si cierras antes, puedes pedirlo otra vez con el mismo email.';
       } else {
-        $('payErr').textContent = 'No encontramos un pago con esos datos, o el código ya se mostró antes.';
+        $('payErr').textContent = 'No encontramos un pago pendiente con ese email. Revisa que sea el mismo que usaste en Ko-fi.';
       }
     } catch (e) {
       $('payErr').textContent = 'No se pudo comprobar ahora. Inténtalo de nuevo.';
@@ -2023,6 +2021,6 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
   init();
 })();
 </script>
-<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v13</div>
+<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v14</div>
 </body>
 </html>
