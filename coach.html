@@ -2,10 +2,10 @@
 <html lang="es">
 <head>
 <link rel="icon" href="data:,">
-<!-- version: v12 -->
+<!-- version: v13 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v12)</title>
+<title>Running Zone · Coach (v13)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -365,7 +365,6 @@
       </div>
 
       <p style="margin:0 0 10px;font-size:14px;color:#0D2133">Cada plan cuesta 2 €. Paga primero en Ko-fi y usa el mismo email que pongas allí para recibir tu código.</p>
-      <a href="https://ko-fi.com/runningzone" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#FF0000;color:#ffffff;font-weight:700;font-size:16px;padding:12px 24px;border-radius:12px;text-decoration:none;margin-bottom:12px">Pagar Plan con Ko-Fi (2 €)</a>
       <button type="submit" class="btn gold" id="genBtn">Generar plan</button>
       <p class="hint">Cada plan tiene un coste único de <b data-price></b> (aporte puntual en Ko-fi).</p>
       <div class="err" id="formErr"></div>
@@ -379,7 +378,7 @@
   <section class="card pay no-print" id="payPanel" hidden>
     <h2>Desbloquea tu plan</h2>
     <p>Cada plan tiene un coste único de <b data-price></b>. Haz tu aporte puntual en Ko-fi y, cuando lo tengas, introduce el código de desbloqueo.</p>
-    <a class="btn gold small" id="kofiLink" target="_blank" rel="noopener">Pagar con Ko-fi</a>
+    <a id="kofiLink" href="https://ko-fi.com/runningzone" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#FF0000;color:#ffffff;font-weight:700;font-size:16px;padding:12px 24px;border-radius:12px;text-decoration:none;margin:4px 0 8px">Pagar Plan con Ko-Fi (2 €)</a>
     <p style="margin:14px 0 6px">Después del pago, escribe el número de transacción de Ko-fi (está en tu recibo) y el mismo email que usaste en Ko-fi. <b>El código es de un solo uso: guárdalo y no lo pierdas</b>, porque no se vuelve a mostrar.</p>
     <div class="row">
       <input type="text" id="kofiRef" placeholder="Nº de transacción de Ko-fi" autocomplete="off" maxlength="80">
@@ -2024,6 +2023,6 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
   init();
 })();
 </script>
-<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v12</div>
+<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v13</div>
 </body>
 </html>
