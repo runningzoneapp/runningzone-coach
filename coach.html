@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- version: v6 -->
+<!-- version: v7 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v6)</title>
+<title>Running Zone · Coach (v7)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -190,10 +190,11 @@
     .phase{background:#ddd;color:#000}
     .edu{background:#fff;color:#000;border-color:#bbb}
   }
+  .btn[hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v6</div>
+<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v7</div>
   <!-- TEMPORAL: versión visible y botón para recargar. Quitar cuando esté verificado. -->
   <div id="verBar" style="font:12px Arial,sans-serif;background:#222;color:#fff;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between">
     <span>Versión coach: 2026-12-29 01:15</span>
@@ -416,14 +417,14 @@
 
       <div class="no-print">
         <p class="warn-box" id="wixNote" hidden><b>Para exportar en el móvil, abre el coach en página completa.</b> Dentro de Wix, el móvil puede bloquear la descarga.</p>
-        <p class="hint" style="margin-top:14px">"Guardar en PDF" descarga el plan completo como archivo. "Enviar a Running Zone App" guarda el plan en tu cuenta para verlo desde la app. Debes iniciar sesión para poder enviar a la app. "Exportar Plan para Running Zone App" descarga un fichero que luego puedes importar manualmente en tu app.</p>
+        <p class="hint" style="margin-top:14px">"Enviar a Running Zone App" guarda el plan en tu cuenta para verlo desde la app. Debes iniciar sesión para poder enviar a la app. "Imprimir o guardar PDF" abre el diálogo de impresión: elige «Guardar como PDF».</p>
         <div class="btn-row">
             <button type="button" class="btn gold small" id="confirmSessionBtn">Iniciar sesión</button>
-          <button type="button" class="btn gold small" id="pdfBtn">Guardar en PDF</button>
+          <button type="button" class="btn gold small" id="pdfBtn" hidden>Guardar en PDF</button>
           <button type="button" class="btn gold small" id="sendAppBtn" disabled>Enviar a Running Zone App</button>
           <button type="button" class="btn gold small" id="openExternalBtn" hidden>Descargar</button>
-          <button type="button" class="btn gold small" id="exportBtn">Exportar Plan para<br>Running Zone App</button>
-          <button type="button" class="btn gold small" id="jsonTextBtn">Ver JSON para copiar</button>
+          <button type="button" class="btn gold small" id="exportBtn" hidden>Exportar Plan para<br>Running Zone App</button>
+          <button type="button" class="btn gold small" id="jsonTextBtn" hidden>Ver JSON para copiar</button>
           <button type="button" class="btn gold small" id="printBtn">Imprimir o guardar PDF</button>
           <button type="button" class="btn ghost small" id="newPlanBtn">Nuevo plan</button>
         </div>
@@ -1930,11 +1931,10 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
     });
     $('exportBtn').addEventListener('click', exportPlan);
     // Copiar JSON e imprimir solo tienen sentido en el móvil
-    if (!isMobile()) { $('jsonTextBtn').hidden = true; $('printBtn').hidden = true; }
+    if (!isMobile()) { $('jsonTextBtn').hidden = true; }
     // Dentro de Wix: PDF y JSON se hacen en una página externa; fuera de Wix, esa página ya tiene los botones
     if (window.top !== window) {
-      ['pdfBtn', 'exportBtn', 'jsonTextBtn', 'printBtn'].forEach(id => { $(id).hidden = true; });
-      $('openExternalBtn').hidden = false;
+      ['pdfBtn', 'exportBtn', 'jsonTextBtn'].forEach(id => { $(id).hidden = true; });
     }
     $('openExternalBtn').addEventListener('click', e => {
       e.preventDefault();
