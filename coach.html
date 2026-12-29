@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- version: v7 -->
+<!-- version: v8 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v7)</title>
+<title>Running Zone · Coach (v8)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -194,7 +194,7 @@
 </style>
 </head>
 <body>
-<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v7</div>
+<div id="verBanner" style="background:#b5121b;color:#fff;font:700 22px Arial,sans-serif;padding:12px;text-align:center;letter-spacing:1px">VERSIÓN v8</div>
   <!-- TEMPORAL: versión visible y botón para recargar. Quitar cuando esté verificado. -->
   <div id="verBar" style="font:12px Arial,sans-serif;background:#222;color:#fff;padding:6px 10px;display:flex;gap:10px;align-items:center;justify-content:space-between">
     <span>Versión coach: 2026-12-29 01:15</span>
@@ -1680,7 +1680,15 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
       return;
     }
     if (plan.sentTo && plan.sentTo === session.user_id) {
-      showDialog('Este plan ya está en tu cuenta (' + (session.email || 'tu usuario') + '). No se ha vuelto a enviar. Lo verás en la app de Running Zone.');
+      // Ya está en la cuenta: no se vuelve a enviar, pero sí se (re)sube el PDF
+      setStatus('El plan ya estaba en tu cuenta. Actualizando el PDF…');
+      try {
+        await uploadPlanPdf(plan);
+        showDialog('Este plan ya está en tu cuenta (' + (session.email || 'tu usuario') + '). No se ha vuelto a enviar; el PDF se ha actualizado.');
+      } catch (e) {
+        console.warn('PDF no subido a la cuenta', e);
+        showDialog('Este plan ya está en tu cuenta, pero el PDF no se pudo subir. Inténtalo de nuevo.');
+      }
       return;
     }
     $('sendAppBtn').disabled = true;
@@ -1706,8 +1714,9 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
       plan.sentTo = session.user_id;
       saveLists();
       setStatus('Plan enviado a tu cuenta.');
-      try { await uploadPlanPdf(plan); } catch (e) { console.warn('PDF no subido a la cuenta', e); }
-      showDialog('Plan enviado a la cuenta ' + (session.email || '') + '. Ábrelo desde la app de Running Zone.');
+      let pdfOk = true;
+      try { await uploadPlanPdf(plan); } catch (e) { pdfOk = false; console.warn('PDF no subido a la cuenta', e); }
+      showDialog('Plan enviado a la cuenta ' + (session.email || '') + '. Ábrelo desde la app de Running Zone.' + (pdfOk ? '' : ' El PDF no se pudo subir: vuelve a pulsar «Enviar a Running Zone App» para intentarlo.'));
     } catch (e) {
       console.warn('Supabase: no se pudo enviar el plan a la app', e);
       setStatus('No se pudo enviar el plan. Comprueba tu sesión e inténtalo de nuevo.');
