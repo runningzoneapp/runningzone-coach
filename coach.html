@@ -5,7 +5,7 @@
 <!-- version: v13 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running Zone · Coach (v15)</title>
+<title>Running Zone · Coach (v16)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -131,6 +131,8 @@
   .pose .ground{stroke:#d1d5db;stroke-width:2}
   .sday-group{display:inline-flex;align-items:center;gap:7px}
   .view-plan .hero,.view-plan .form-card,.view-plan .pay,.view-plan .test-banner,.view-plan #historyCard,.view-plan #newPlanBtn{display:none!important}
+  #closeWinBtn{display:none}
+  .view-plan #closeWinBtn{display:inline-block}
   .authcard{display:none!important}
   body.need-login .authcard{display:block!important}
   .view-plan .plan{margin-top:0}
@@ -427,6 +429,7 @@
           <button type="button" class="btn gold small" id="jsonTextBtn" hidden>Ver JSON para copiar</button>
           <button type="button" class="btn gold small" id="printBtn">Imprimir o guardar PDF</button>
           <button type="button" class="btn ghost small" id="newPlanBtn">Nuevo plan</button>
+          <button type="button" class="btn ghost small" id="closeWinBtn">Cerrar ventana</button>
         </div>
       </div>
 
@@ -1330,7 +1333,7 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
         $('unlockCode').value = code;
         $('payErr').textContent = 'Tu código es ' + code + '. Pulsa «Desbloquear y generar plan». Si cierras antes, puedes pedirlo otra vez con el mismo email.';
       } else {
-        $('payErr').textContent = 'No encontramos un pago pendiente con ese email. Revisa que sea el mismo que usaste en Ko-fi.';
+        $('payErr').textContent = 'No encontramos un pago asociado a ese email. Revisa que sea el mismo que usaste en Ko-fi.';
       }
     } catch (e) {
       $('payErr').textContent = 'No se pudo comprobar ahora. Inténtalo de nuevo.';
@@ -1737,6 +1740,31 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
     }
   }
 
+  // Cierra la ventana del plan. Si el plan aún no está en la cuenta, lo guarda antes (con confirmación).
+  function closePlanWindow() {
+    const plan = state.plan;
+    const saved = !!(plan && session && session.access_token && sessionConfirmed && plan.sentTo === session.user_id);
+    const askClose = async () => {
+      if (saved || !plan) { closeNow(); return; }
+      if (!(session && session.access_token)) {
+        showDialog('El plan no está guardado. Inicia sesión para guardarlo antes de cerrar.');
+        return;
+      }
+      await sendToApp();
+      if (plan.sentTo === session.user_id) closeNow();
+      else showDialog('El plan todavía no está guardado en tu cuenta. Revisa el mensaje anterior o pulsa «Enviar a Running Zone App» antes de cerrar.');
+    };
+    const msg = saved || !plan
+      ? '¿Seguro que quieres cerrar esta ventana?'
+      : '¿Seguro que quieres cerrar esta ventana? El plan no está guardado en tu cuenta: al confirmar, lo guardaremos antes de cerrar.';
+    askClose.label = 'Sí, cerrar';
+    showDialog(msg, askClose);
+  }
+  function closeNow() {
+    try { window.close(); } catch (e) { /* ignorado */ }
+    setTimeout(() => { if (!window.closed) setStatus('Puedes cerrar esta pestaña desde el navegador.'); }, 300);
+  }
+
   // Primera página del PDF: los datos con los que se configuró el plan
   function coverHtml(plan) {
     const g = GOALS[plan.goal], lv = LEVELS[plan.level];
@@ -1972,6 +2000,7 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
     // Dentro del marco de Wix (iframe) el móvil puede bloquear la descarga: avisamos
     if (window.top !== window) $('wixNote').hidden = false;
     $('openTabBtn').addEventListener('click', () => { if (lastPlanUrl) window.open(lastPlanUrl, '_blank'); });
+    $('closeWinBtn').addEventListener('click', closePlanWindow);
     $('newPlanBtn').addEventListener('click', () => {
       document.querySelector('.form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -2016,6 +2045,6 @@ const AVATARS = {"squat": {"n": "data:image/webp;base64,UklGRvAQAABXRUJQVlA4IOQQ
   init();
 })();
 </script>
-<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v15</div>
+<div style="font-size:11px;color:#8a8f99;text-align:center;padding:12px 0 4px">Versión v16</div>
 </body>
 </html>
